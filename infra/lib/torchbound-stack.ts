@@ -2,8 +2,11 @@ import { RemovalPolicy, Stack, StackProps } from "aws-cdk-lib";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as lambda from "aws-cdk-lib/aws-lambda";
+import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import { Construct } from "constructs";
+import * as path from "path";
 
 export class TorchboundStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -27,6 +30,14 @@ export class TorchboundStack extends Stack {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
       },
       defaultRootObject: "index.html",
+    });
+
+    const startFn = new NodejsFunction(this, "StartFunction", {
+      entry: path.join(__dirname, "../../backend/src/start.ts"),
+      projectRoot: path.join(__dirname, "../../backend"),
+      depsLockFilePath: path.join(__dirname, "../../backend/package-lock.json"),
+      handler: "handler",
+      runtime: lambda.Runtime.NODEJS_22_X,
     });
   }
 }
