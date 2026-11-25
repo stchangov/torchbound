@@ -1,4 +1,4 @@
-import { RemovalPolicy, Stack, StackProps } from "aws-cdk-lib";
+import { CfnOutput, RemovalPolicy, Stack, StackProps } from "aws-cdk-lib";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
@@ -39,5 +39,15 @@ export class TorchboundStack extends Stack {
       handler: "handler",
       runtime: lambda.Runtime.NODEJS_22_X,
     });
+
+    const startUrl = startFn.addFunctionUrl({
+      authType: lambda.FunctionUrlAuthType.NONE,
+      cors: {
+        allowedOrigins: ["*"],
+        allowedMethods: [lambda.HttpMethod.GET],
+      },
+    });
+
+    new CfnOutput(this, "StartUrl", { value: startUrl.url });
   }
 }
