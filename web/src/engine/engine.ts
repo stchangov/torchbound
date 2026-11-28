@@ -49,3 +49,22 @@ export function pressKey(run: Run, key: string, msSinceLastKey: number): Run {
     keyStats: { ...run.keyStats, [expected]: newStat },
   };
 }
+
+export function tick(run: Run, msPassed: number): Run {
+  if (run.finished || run.caught) return run;
+
+  const newElapsed = run.elapsedMs + msPassed;
+  const fuelBurned = config.fuelDrainPerSecond * (msPassed / 1000);
+  const newFuel = Math.max(run.fuel - fuelBurned, 0);
+
+  const newEmptyMs = newFuel === 0 ? run.emptyMs + msPassed : 0;
+  const newCaught = newEmptyMs >= config.caughtAfterMs;
+
+  return {
+    ...run,
+    fuel: newFuel,
+    elapsedMs: newElapsed,
+    emptyMs: newEmptyMs,
+    caught: newCaught,
+  };
+}
