@@ -1,16 +1,26 @@
 import { useEffect, useState } from "react";
-import { createRun, pressKey } from "./engine/engine";
+import { createRun, pressKey, tick } from "./engine/engine";
 export default function App() {
   const [run, setRun] = useState(createRun("the torch burns low"));
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      setRun((latest) => pressKey(latest, event.key, 0));
+      setRun((currentRun) => pressKey(currentRun, event.key, 0));
     }
 
     window.addEventListener("keydown", handleKey);
 
     return () => window.removeEventListener("keydown", handleKey);
+  }, []);
+
+  useEffect(() => {
+    function step() {
+      setRun((currentRun) => tick(currentRun, 50));
+    }
+
+    const id = setInterval(step, 50);
+
+    return () => clearInterval(id);
   }, []);
 
   return (
