@@ -3,8 +3,8 @@
   "private": true,
   "scripts": {
     "synth": "cdk synth",
-    "deploy": "cdk deploy --require-approval never",
-    "destroy": "cdk destroy --force"
+    "deploy": "npm --prefix ../web run build && cdk deploy --require-approval never",
+    "destroy": "npm --prefix ../web run build && cdk destroy --force"
   },
   "dependencies": {
     "aws-cdk-lib": "^2",

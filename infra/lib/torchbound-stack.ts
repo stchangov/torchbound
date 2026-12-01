@@ -5,6 +5,7 @@ import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import * as s3 from "aws-cdk-lib/aws-s3";
+import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import { Construct } from "constructs";
 import * as path from "path";
 
@@ -25,11 +26,19 @@ export class TorchboundStack extends Stack {
       autoDeleteObjects: true,
     });
 
-    new cloudfront.Distribution(this, "SiteDistribution", {
+    const distribution = new cloudfront.Distribution(this, "SiteDistribution", {
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       },
       defaultRootObject: "index.html",
+    });
+
+    new s3deploy.BucketDeployment(this, "SiteDeployment", {
+      sources: [s3deploy.Source.asset(path.join(__dirname, "../../web/dist"))],
+      destinationBucket: bucket,
+      distribution,
+      distributionPaths: ["/*"],
     });
 
     const startFn = new NodejsFunction(this, "StartFunction", {
