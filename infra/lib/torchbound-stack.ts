@@ -49,14 +49,18 @@ export class TorchboundStack extends Stack {
       runtime: lambda.Runtime.NODEJS_22_X,
     });
 
-    const startUrl = startFn.addFunctionUrl({
-      authType: lambda.FunctionUrlAuthType.NONE,
-      cors: {
-        allowedOrigins: ["*"],
-        allowedMethods: [lambda.HttpMethod.GET],
-      },
-    });
+    // Public link for a Lambda. Will Reuse for submit and stats
+    // startFn.addFunctionUrl({
+    //   authType: lambda.FunctionUrlAuthType.NONE,
+    //   cors: {
+    //     allowedOrigins: ["*"],
+    //     allowedMethods: [lambda.HttpMethod.GET],
+    //   },
+    // });
 
-    new CfnOutput(this, "StartUrl", { value: startUrl.url });
+    // Print the CloudFront link at the end of the deploy 
+    new CfnOutput(this, "SiteUrl", {
+      value: `https://${distribution.distributionDomainName}`,
+    });
   }
 }
