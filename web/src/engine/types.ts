@@ -12,5 +12,5 @@ export interface Run {
   emptyMs: number;
   caught: boolean;
   finished: boolean;
-  keyStats: { [letter: string]: KeyStat };
+  keyStats: Record<string, KeyStat>;
 }

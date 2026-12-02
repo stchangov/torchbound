@@ -3,3 +3,8 @@ export interface KeyStat {
   errors: number;
   totalMs: number;
 }
+
+export interface SubmitRequest {
+  userId: string;
+  keyStats: Record<string, KeyStat>;
+}
