@@ -4,6 +4,7 @@ import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
+import * as logs from "aws-cdk-lib/aws-logs";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import { Construct } from "constructs";
@@ -41,20 +42,27 @@ export class TorchboundStack extends Stack {
       distributionPaths: ["/*"],
     });
 
-    const startFn = new NodejsFunction(this, "StartFunction", {
-      entry: path.join(__dirname, "../../backend/src/start.ts"),
+    // Submit Lambda logs
+    const submitLogs = new logs.LogGroup(this, "SubmitLogs", {
+      retention: logs.RetentionDays.ONE_WEEK,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+
+    const submitFn = new NodejsFunction(this, "SubmitFunction", {
+      entry: path.join(__dirname, "../../backend/src/submit.ts"),
       projectRoot: path.join(__dirname, "../../backend"),
       depsLockFilePath: path.join(__dirname, "../../backend/package-lock.json"),
       handler: "handler",
       runtime: lambda.Runtime.NODEJS_22_X,
+      logGroup: submitLogs,
     });
 
-    // Public link for a Lambda. Will Reuse for submit and stats
-    // startFn.addFunctionUrl({
+    // Public link for a Lambda. Will reuse for submit and stats
+    // submitFn.addFunctionUrl({
     //   authType: lambda.FunctionUrlAuthType.NONE,
     //   cors: {
     //     allowedOrigins: ["*"],
-    //     allowedMethods: [lambda.HttpMethod.GET],
+    //     allowedMethods: [lambda.HttpMethod.POST],
     //   },
     // });
 
