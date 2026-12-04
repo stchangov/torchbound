@@ -3,6 +3,11 @@
   "private": true,
   "devDependencies": {
     "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^22.20.7",
     "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1184.0",
+    "@aws-sdk/lib-dynamodb": "^3.1184.0"
   }
 }
