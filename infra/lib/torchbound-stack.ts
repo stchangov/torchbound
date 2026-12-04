@@ -75,7 +75,7 @@ export class TorchboundStack extends Stack {
     });
 
     // Give permission to submitFn and statsFn to access table
-    table.grantWriteData(submitFn);
+    table.grant(submitFn, "dynamodb:UpdateItem");
     table.grantReadData(statsFn);
 
     // Create the submit link and set who can call it
