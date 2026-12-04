@@ -55,18 +55,23 @@ export class TorchboundStack extends Stack {
       handler: "handler",
       runtime: lambda.Runtime.NODEJS_22_X,
       logGroup: submitLogs,
+      environment: { TABLE_NAME: table.tableName },
     });
 
-    // Public link for a Lambda. Will reuse for submit and stats
-    // submitFn.addFunctionUrl({
-    //   authType: lambda.FunctionUrlAuthType.NONE,
-    //   cors: {
-    //     allowedOrigins: ["*"],
-    //     allowedMethods: [lambda.HttpMethod.POST],
-    //   },
-    // });
+    // Give permission to submitFn to access table
+    table.grantWriteData(submitFn);
 
-    // Print the CloudFront link at the end of the deploy 
+    // Create the submit link and set who can call it
+    const submitUrl = submitFn.addFunctionUrl({
+      authType: lambda.FunctionUrlAuthType.NONE,
+      cors: {
+        allowedOrigins: [`https://${distribution.distributionDomainName}`],
+        allowedMethods: [lambda.HttpMethod.POST],
+        allowedHeaders: ["content-type"],
+      },
+    });
+
+    // Print the CloudFront link at the end of the deploy
     new CfnOutput(this, "SiteUrl", {
       value: `https://${distribution.distributionDomainName}`,
     });
