@@ -75,5 +75,8 @@ export class TorchboundStack extends Stack {
     new CfnOutput(this, "SiteUrl", {
       value: `https://${distribution.distributionDomainName}`,
     });
+
+    // Print the submit link at the end of the deploy
+    new CfnOutput(this, "SubmitUrl", { value: submitUrl.url });
   }
 }
