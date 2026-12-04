@@ -58,8 +58,25 @@ export class TorchboundStack extends Stack {
       environment: { TABLE_NAME: table.tableName },
     });
 
-    // Give permission to submitFn to access table
+    // Stats Lambda logs
+    const statsLogs = new logs.LogGroup(this, "StatsLogs", {
+      retention: logs.RetentionDays.ONE_WEEK,
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
+
+    const statsFn = new NodejsFunction(this, "StatsFunction", {
+      entry: path.join(__dirname, "../../backend/src/stats.ts"),
+      projectRoot: path.join(__dirname, "../../backend"),
+      depsLockFilePath: path.join(__dirname, "../../backend/package-lock.json"),
+      handler: "handler",
+      runtime: lambda.Runtime.NODEJS_22_X,
+      logGroup: statsLogs,
+      environment: { TABLE_NAME: table.tableName },
+    });
+
+    // Give permission to submitFn and statsFn to access table
     table.grantWriteData(submitFn);
+    table.grantReadData(statsFn);
 
     // Create the submit link and set who can call it
     const submitUrl = submitFn.addFunctionUrl({
@@ -71,6 +88,15 @@ export class TorchboundStack extends Stack {
       },
     });
 
+    // Create the stats link and set who can call it
+    const statsUrl = statsFn.addFunctionUrl({
+      authType: lambda.FunctionUrlAuthType.NONE,
+      cors: {
+        allowedOrigins: [`https://${distribution.distributionDomainName}`],
+        allowedMethods: [lambda.HttpMethod.GET],
+      },
+    });
+
     // Print the CloudFront link at the end of the deploy
     new CfnOutput(this, "SiteUrl", {
       value: `https://${distribution.distributionDomainName}`,
@@ -78,5 +104,8 @@ export class TorchboundStack extends Stack {
 
     // Print the submit link at the end of the deploy
     new CfnOutput(this, "SubmitUrl", { value: submitUrl.url });
+
+    // Print the stats link at the end of the deploy
+    new CfnOutput(this, "StatsUrl", { value: statsUrl.url });
   }
 }
