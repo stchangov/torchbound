@@ -2,6 +2,7 @@
   "name": "torchbound-backend",
   "private": true,
   "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
     "esbuild": "^0.28.2"
   }
 }
