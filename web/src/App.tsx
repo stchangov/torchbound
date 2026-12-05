@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { submitStats } from "./api";
 import { loadConfig, type Config } from "./config";
 import { CorridorScene } from "./CorridorScene";
 import { createRun, pressKey, tick } from "./engine/engine";
+import { getUserId } from "./userId";
 
 export default function App() {
   const [run, setRun] = useState(createRun("the torch burns low"));
@@ -57,6 +59,18 @@ export default function App() {
       })
       .catch(() => console.log("could not load config.json"));
   }, []);
+
+  useEffect(() => {
+    if (!run.caught && !run.finished) return;
+    if (config.current === null) return;
+
+    submitStats(config.current.submitUrl, {
+      userId: getUserId(),
+      keyStats: run.keyStats,
+    })
+      .then(() => console.log("stats saved"))
+      .catch(() => console.log("could not save stats"));
+  }, [run.caught, run.finished]);
 
   const moving =
     lastKeyTime.current !== null &&
