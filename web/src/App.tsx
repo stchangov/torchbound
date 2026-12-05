@@ -75,7 +75,11 @@ export default function App() {
       userId: getUserId(),
       keyStats: run.keyStats,
     })
-      .then(() => console.log("stats saved"))
+      .then(() => {
+        console.log("stats saved");
+        return getStats(config.current!.statsUrl, getUserId());
+      })
+      .then((stats) => setSavedStats(stats))
       .catch(() => console.log("could not save stats"));
   }, [run.caught, run.finished]);
 
