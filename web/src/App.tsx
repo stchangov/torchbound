@@ -79,6 +79,12 @@ export default function App() {
       .catch(() => console.log("could not save stats"));
   }, [run.caught, run.finished]);
 
+  function restart() {
+    lastKeyTime.current = null;
+    lastMistakeTime.current = null;
+    setRun(createRun("the torch burns low"));
+  }
+
   const moving =
     lastKeyTime.current !== null &&
     performance.now() - lastKeyTime.current < 300;
@@ -104,6 +110,9 @@ export default function App() {
       <p>Fuel: {Math.ceil(run.fuel)}</p>
       {run.caught && <p>Caught! The darkness got you.</p>}
       {run.finished && !run.caught && <p>You made it through the corridor!</p>}
+      {(run.caught || run.finished) && (
+        <button onClick={restart}>Play again</button>
+      )}
     </div>
   );
 }
