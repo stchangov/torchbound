@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { submitStats } from "./api";
+import { submitStats, getStats } from "./api";
 import { loadConfig, type Config } from "./config";
 import { CorridorScene } from "./CorridorScene";
 import { createRun, pressKey, tick } from "./engine/engine";
 import { getUserId } from "./userId";
+import type { KeyStat } from "../../shared/types";
 
 export default function App() {
   const [run, setRun] = useState(createRun("the torch burns low"));
+  const [savedStats, setSavedStats] = useState<Record<string, KeyStat>>({});
 
   // Time of the last real key press. null means no key pressed yet
   const lastKeyTime = useRef<number | null>(null);
@@ -56,8 +58,13 @@ export default function App() {
       .then((loaded) => {
         config.current = loaded;
         console.log("config loaded", loaded);
+        return getStats(loaded.statsUrl, getUserId());
       })
-      .catch(() => console.log("could not load config.json"));
+      .then((stats) => {
+        setSavedStats(stats);
+        console.log("stats loaded", stats);
+      })
+      .catch(() => console.log("could not load config or stats"));
   }, []);
 
   useEffect(() => {
