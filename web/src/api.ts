@@ -8,6 +8,6 @@ export async function submitStats(submitUrl: string, request: SubmitRequest) {
   });
 
   if (!response.ok) {
-    throw new Error("submit failed: ${response.status}");
+    throw new Error(`submit failed: ${response.status}`);
   }
 }
