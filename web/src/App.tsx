@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { loadConfig, type Config } from "./config";
 import { CorridorScene } from "./CorridorScene";
 import { createRun, pressKey, tick } from "./engine/engine";
 
@@ -8,6 +9,7 @@ export default function App() {
   // Time of the last real key press. null means no key pressed yet
   const lastKeyTime = useRef<number | null>(null);
   const lastMistakeTime = useRef<number | null>(null);
+  const config = useRef<Config | null>(null);
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -21,7 +23,11 @@ export default function App() {
 
       setRun((currentRun) => {
         const expected = currentRun.text[currentRun.position];
-        if (!currentRun.finished && !currentRun.caught && event.key !== expected) {
+        if (
+          !currentRun.finished &&
+          !currentRun.caught &&
+          event.key !== expected
+        ) {
           lastMistakeTime.current = now;
         }
         return pressKey(currentRun, event.key, msSinceLastKey);
@@ -43,10 +49,21 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    loadConfig()
+      .then((loaded) => {
+        config.current = loaded;
+        console.log("config loaded", loaded);
+      })
+      .catch(() => console.log("could not load config.json"));
+  }, []);
+
   const moving =
-    lastKeyTime.current !== null && performance.now() - lastKeyTime.current < 300;
+    lastKeyTime.current !== null &&
+    performance.now() - lastKeyTime.current < 300;
   const flash =
-    lastMistakeTime.current !== null && performance.now() - lastMistakeTime.current < 150;
+    lastMistakeTime.current !== null &&
+    performance.now() - lastMistakeTime.current < 150;
 
   return (
     <div>
