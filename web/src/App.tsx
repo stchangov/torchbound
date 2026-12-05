@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { CorridorScene } from "./CorridorScene";
 import { createRun, pressKey, tick } from "./engine/engine";
+
 export default function App() {
   const [run, setRun] = useState(createRun("the torch burns low"));
 
   // Time of the last real key press. null means no key pressed yet
   const lastKeyTime = useRef<number | null>(null);
+  const lastMistakeTime = useRef<number | null>(null);
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -16,7 +19,13 @@ export default function App() {
         lastKeyTime.current === null ? 0 : now - lastKeyTime.current;
       lastKeyTime.current = now;
 
-      setRun((currentRun) => pressKey(currentRun, event.key, msSinceLastKey));
+      setRun((currentRun) => {
+        const expected = currentRun.text[currentRun.position];
+        if (!currentRun.finished && !currentRun.caught && event.key !== expected) {
+          lastMistakeTime.current = now;
+        }
+        return pressKey(currentRun, event.key, msSinceLastKey);
+      });
     }
 
     window.addEventListener("keydown", handleKey);
@@ -34,10 +43,26 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
+  const moving =
+    lastKeyTime.current !== null && performance.now() - lastKeyTime.current < 300;
+  const flash =
+    lastMistakeTime.current !== null && performance.now() - lastMistakeTime.current < 150;
+
   return (
     <div>
       <h1>Torchbound</h1>
-      <p>{run.text}</p>
+      <CorridorScene
+        progress={run.position / run.text.length}
+        light={run.fuel / 100}
+        moving={moving}
+        flash={flash}
+      />
+      <p>
+        <span style={{ color: "orange" }}>
+          {run.text.slice(0, run.position)}
+        </span>
+        <span style={{ color: "gray" }}>{run.text.slice(run.position)}</span>
+      </p>
       <p>Fuel: {Math.ceil(run.fuel)}</p>
       {run.caught && <p>Caught! The darkness got you.</p>}
       {run.finished && !run.caught && <p>You made it through the corridor!</p>}
