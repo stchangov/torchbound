@@ -35,13 +35,6 @@ export class TorchboundStack extends Stack {
       defaultRootObject: "index.html",
     });
 
-    new s3deploy.BucketDeployment(this, "SiteDeployment", {
-      sources: [s3deploy.Source.asset(path.join(__dirname, "../../web/dist"))],
-      destinationBucket: bucket,
-      distribution,
-      distributionPaths: ["/*"],
-    });
-
     // Submit Lambda logs
     const submitLogs = new logs.LogGroup(this, "SubmitLogs", {
       retention: logs.RetentionDays.ONE_WEEK,
@@ -82,7 +75,10 @@ export class TorchboundStack extends Stack {
     const submitUrl = submitFn.addFunctionUrl({
       authType: lambda.FunctionUrlAuthType.NONE,
       cors: {
-        allowedOrigins: [`https://${distribution.distributionDomainName}`],
+        allowedOrigins: [
+          `https://${distribution.distributionDomainName}`,
+          "http://localhost:5173",
+        ],
         allowedMethods: [lambda.HttpMethod.POST],
         allowedHeaders: ["content-type"],
       },
@@ -92,9 +88,25 @@ export class TorchboundStack extends Stack {
     const statsUrl = statsFn.addFunctionUrl({
       authType: lambda.FunctionUrlAuthType.NONE,
       cors: {
-        allowedOrigins: [`https://${distribution.distributionDomainName}`],
+        allowedOrigins: [
+          `https://${distribution.distributionDomainName}`,
+          "http://localhost:5173",
+        ],
         allowedMethods: [lambda.HttpMethod.GET],
       },
+    });
+
+    new s3deploy.BucketDeployment(this, "SiteDeployment", {
+      sources: [
+        s3deploy.Source.asset(path.join(__dirname, "../../web/dist")),
+        s3deploy.Source.jsonData("config.json", {
+          submitUrl: submitUrl.url,
+          statsUrl: statsUrl.url,
+        }),
+      ],
+      destinationBucket: bucket,
+      distribution,
+      distributionPaths: ["/*"],
     });
 
     // Print the CloudFront link at the end of the deploy
