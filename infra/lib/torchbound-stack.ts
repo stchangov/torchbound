@@ -98,7 +98,9 @@ export class TorchboundStack extends Stack {
 
     new s3deploy.BucketDeployment(this, "SiteDeployment", {
       sources: [
-        s3deploy.Source.asset(path.join(__dirname, "../../web/dist")),
+        s3deploy.Source.asset(path.join(__dirname, "../../web/dist"), {
+          exclude: ["config.json"],
+        }),
         s3deploy.Source.jsonData("config.json", {
           submitUrl: submitUrl.url,
           statsUrl: statsUrl.url,
