@@ -9,8 +9,25 @@ import { pickText } from "./pickText";
 import { getUserId } from "./userId";
 import { getWeakKeys } from "./weakKeys";
 
+// Add one run's stats onto the saved totals
+function mergeStats(
+  saved: Record<string, KeyStat>,
+  runStats: Record<string, KeyStat>,
+): Record<string, KeyStat> {
+  const merged = { ...saved };
+  for (const key in runStats) {
+    const old = merged[key] ?? { attempts: 0, errors: 0, totalMs: 0 };
+    merged[key] = {
+      attempts: old.attempts + runStats[key].attempts,
+      errors: old.errors + runStats[key].errors,
+      totalMs: old.totalMs + runStats[key].totalMs,
+    };
+  }
+  return merged;
+}
+
 export default function App() {
-  const [run, setRun] = useState(createRun(pickText([], 275)));
+  const [run, setRun] = useState(createRun(pickText([], 140)));
   const [savedStats, setSavedStats] = useState<Record<string, KeyStat>>({});
 
   // Time of the last real key press. null means no key pressed yet
@@ -72,24 +89,24 @@ export default function App() {
 
   useEffect(() => {
     if (!run.caught && !run.finished) return;
+
+    // Show this run on the end screen right away, without waiting for AWS
+    setSavedStats((saved) => mergeStats(saved, run.keyStats));
+
     if (config.current === null) return;
 
     submitStats(config.current.submitUrl, {
       userId: getUserId(),
       keyStats: run.keyStats,
     })
-      .then(() => {
-        console.log("stats saved");
-        return getStats(config.current!.statsUrl, getUserId());
-      })
-      .then((stats) => setSavedStats(stats))
+      .then(() => console.log("stats saved"))
       .catch(() => console.log("could not save stats"));
   }, [run.caught, run.finished]);
 
   function restart() {
     lastKeyTime.current = null;
     lastMistakeTime.current = null;
-    setRun(createRun(pickText(getWeakKeys(savedStats, 3), 275)));
+    setRun(createRun(pickText(getWeakKeys(savedStats, 3), 140)));
   }
 
   const moving =
