@@ -108,10 +108,10 @@ export default function App() {
         flash={flash}
       />
       <p>
-        <span style={{ color: "orange" }}>
+        <span style={{ color: "#FFB347" }}>
           {run.text.slice(0, run.position)}
         </span>
-        <span style={{ color: "gray" }}>{run.text.slice(run.position)}</span>
+        <span style={{ color: "#A9A291" }}>{run.text.slice(run.position)}</span>
       </p>
       <p>Fuel: {Math.ceil(run.fuel)}</p>
       {run.caught && <p>Caught! The darkness got you.</p>}
