@@ -3,6 +3,7 @@ import type { KeyStat } from "../../shared/types";
 import { getStats, submitStats } from "./api";
 import { loadConfig, type Config } from "./config";
 import { CorridorScene } from "./CorridorScene";
+import { EndScreen } from "./EndScreen";
 import { createRun, pressKey, tick } from "./engine/engine";
 import { pickText } from "./pickText";
 import { getUserId } from "./userId";
@@ -98,6 +99,12 @@ export default function App() {
     lastMistakeTime.current !== null &&
     performance.now() - lastMistakeTime.current < 150;
 
+  if (run.caught || run.finished) {
+    return (
+      <EndScreen run={run} savedStats={savedStats} onPlayAgain={restart} />
+    );
+  }
+
   return (
     <div>
       <h1>Torchbound</h1>
@@ -114,11 +121,6 @@ export default function App() {
         <span style={{ color: "#A9A291" }}>{run.text.slice(run.position)}</span>
       </p>
       <p>Fuel: {Math.ceil(run.fuel)}</p>
-      {run.caught && <p>Caught! The darkness got you.</p>}
-      {run.finished && !run.caught && <p>You made it through the corridor!</p>}
-      {(run.caught || run.finished) && (
-        <button onClick={restart}>Play again</button>
-      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "synth": "cdk synth",
-    "deploy": "npm --prefix ../web run build && cdk deploy --require-approval never",
+    "deploy": "npm --prefix ../web run build && cdk deploy --require-approval never --outputs-file cdk-outputs.json && node scripts/write-dev-config.mjs",
     "destroy": "npm --prefix ../web run build && cdk destroy --force"
   },
   "dependencies": {

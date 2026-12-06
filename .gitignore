@@ -4,3 +4,4 @@ cdk.out/
 .env
 .DS_Store
 web/public/config.json
+infra/cdk-outputs.json
