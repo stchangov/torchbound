@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { submitStats, getStats } from "./api";
+import type { KeyStat } from "../../shared/types";
+import { getStats, submitStats } from "./api";
 import { loadConfig, type Config } from "./config";
 import { CorridorScene } from "./CorridorScene";
 import { createRun, pressKey, tick } from "./engine/engine";
+import { pickText } from "./pickText";
 import { getUserId } from "./userId";
-import type { KeyStat } from "../../shared/types";
+import { getWeakKeys } from "./weakKeys";
 
 export default function App() {
-  const [run, setRun] = useState(createRun("the torch burns low"));
+  const [run, setRun] = useState(createRun(pickText([], 275)));
   const [savedStats, setSavedStats] = useState<Record<string, KeyStat>>({});
 
   // Time of the last real key press. null means no key pressed yet
@@ -86,7 +88,7 @@ export default function App() {
   function restart() {
     lastKeyTime.current = null;
     lastMistakeTime.current = null;
-    setRun(createRun("the torch burns low"));
+    setRun(createRun(pickText(getWeakKeys(savedStats, 3), 275)));
   }
 
   const moving =
