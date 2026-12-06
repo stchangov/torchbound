@@ -75,7 +75,10 @@ export function EndScreen({ run, savedStats, onPlayAgain }: Props) {
 
   return (
     <div className="tb-fade-in" style={styles.page}>
-      <h1 style={{ ...styles.title, color: escaped ? AMBER : RED }}>
+      <h1
+        className={escaped ? "tb-breathe" : undefined}
+        style={{ ...styles.title, color: escaped ? AMBER : RED }}
+      >
         {escaped ? "escaped" : "caught"}
       </h1>
       <p style={styles.story}>

@@ -5,10 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Torchbound</title>
     <style>
-      body { margin: 0; background: #0B0B10; color: #ccc; font-family: "JetBrains Mono", monospace; overflow-x: hidden; }
+      body { margin: 0; background: #000; color: #ccc; font-family: "JetBrains Mono", monospace; overflow-x: hidden; }
       .tb-fade-in { animation: tb-fade-in 0.8s ease-out; }
       @keyframes tb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+      .tb-cursor { animation: tb-cursor-in 0.15s ease-out; }
+      @keyframes tb-cursor-in { from { border-bottom-color: transparent; } }
+      .tb-lit { animation: tb-lit 0.25s ease-out; }
+      @keyframes tb-lit { from { color: #A9A291; text-shadow: 0 0 8px rgba(255, 179, 71, 0.6); } }
       @keyframes tb-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+      .tb-breathe { animation: tb-breathe 6s ease-in-out infinite; }
+      @keyframes tb-breathe {
+        0%, 100% { text-shadow: 0 0 8px rgba(255, 179, 71, 0.2), 0 0 20px rgba(255, 179, 71, 0.08); }
+        50% { text-shadow: 0 0 14px rgba(255, 179, 71, 0.5), 0 0 40px rgba(255, 179, 71, 0.25); }
+      }
     </style>
   </head>
   <body>

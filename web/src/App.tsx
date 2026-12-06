@@ -6,8 +6,10 @@ import { CorridorScene } from "./CorridorScene";
 import { EndScreen } from "./EndScreen";
 import { createRun, pressKey, tick } from "./engine/engine";
 import { pickText } from "./pickText";
+import { StartScreen } from "./StartScreen";
 import { getUserId } from "./userId";
 import { getWeakKeys } from "./weakKeys";
+import { pageStyle, sceneStyle } from "./layout";
 
 // Add one run's stats onto the saved totals
 function mergeStats(
@@ -29,6 +31,8 @@ function mergeStats(
 export default function App() {
   const [run, setRun] = useState(createRun(pickText([], 140)));
   const [savedStats, setSavedStats] = useState<Record<string, KeyStat>>({});
+  // false while the start screen is showing
+  const [started, setStarted] = useState(false);
 
   // Time of the last real key press. null means no key pressed yet
   const lastKeyTime = useRef<number | null>(null);
@@ -37,6 +41,22 @@ export default function App() {
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
+      // On the start screen, any letter or Enter starts a fresh run.
+      // That key only starts the run, it is not typed
+      if (!started) {
+        if (event.key.length === 1 || event.key === "Enter") {
+          setStarted(true);
+          restart();
+        }
+        return;
+      }
+
+      // Escape leaves the run or end screen and goes back to the start screen
+      if (event.key === "Escape") {
+        setStarted(false);
+        return;
+      }
+
       // Ignore Shift, Backspace and other special keys so they don't reset the timer
       if (event.key.length !== 1) return;
 
@@ -61,9 +81,12 @@ export default function App() {
     window.addEventListener("keydown", handleKey);
 
     return () => window.removeEventListener("keydown", handleKey);
-  }, []);
+  }, [started, savedStats]);
 
   useEffect(() => {
+    // The torch does not burn on the start screen
+    if (!started) return;
+
     function step() {
       setRun((currentRun) => tick(currentRun, 50));
     }
@@ -71,7 +94,7 @@ export default function App() {
     const id = setInterval(step, 50);
 
     return () => clearInterval(id);
-  }, []);
+  }, [started]);
 
   useEffect(() => {
     loadConfig()
@@ -116,28 +139,60 @@ export default function App() {
     lastMistakeTime.current !== null &&
     performance.now() - lastMistakeTime.current < 150;
 
+  if (!started) {
+    return <StartScreen />;
+  }
+
   if (run.caught || run.finished) {
     return (
       <EndScreen run={run} savedStats={savedStats} onPlayAgain={restart} />
     );
   }
 
+  const light = run.fuel / 100;
+
+  // The torch lights the words: untyped text dims as fuel runs out.
+  // Full fuel is fully visible, empty is 30% visible
+  const untypedOpacity = 0.3 + 0.7 * light;
+
   return (
-    <div>
-      <h1>Torchbound</h1>
-      <CorridorScene
-        progress={run.position / run.text.length}
-        light={run.fuel / 100}
-        moving={moving}
-        flash={flash}
-      />
-      <p>
+    <div style={pageStyle}>
+      <div style={sceneStyle}>
+        <CorridorScene
+          progress={run.position / run.text.length}
+          light={light}
+          moving={moving}
+          flash={flash}
+        />
+      </div>
+      <p style={{ maxWidth: 760, fontSize: 20, lineHeight: 1.8, margin: 0 }}>
         <span style={{ color: "#FFB347" }}>
-          {run.text.slice(0, run.position)}
+          {run.text.slice(0, Math.max(0, run.position - 1))}
         </span>
-        <span style={{ color: "#A9A291" }}>{run.text.slice(run.position)}</span>
+        {/* The letter just typed eases into amber, like it catches the light */}
+        {run.position > 0 && (
+          <span key={run.position} className="tb-lit" style={{ color: "#FFB347" }}>
+            {run.text[run.position - 1]}
+          </span>
+        )}
+        <span style={{ opacity: untypedOpacity, transition: "opacity 0.3s" }}>
+          {/* The next letter to type, with a soft amber line under it.
+              key makes React redraw it on every move, so the line fades in again */}
+          <span
+            key={run.position}
+            className="tb-cursor"
+            style={{
+              color: "#A9A291",
+              borderBottom: "1px solid #FFB347",
+            }}
+          >
+            {run.text[run.position]}
+          </span>
+          <span style={{ color: "#A9A291" }}>
+            {run.text.slice(run.position + 1)}
+          </span>
+        </span>
       </p>
-      <p>Fuel: {Math.ceil(run.fuel)}</p>
     </div>
   );
 }
