@@ -25,6 +25,8 @@ type Props = {
   light: number;
   moving: boolean;
   flash: boolean;
+  // true on the start screen, where the torch is low but nothing is watching yet
+  hideEyes?: boolean;
 };
 
 const W = 680;
@@ -52,7 +54,7 @@ function clamp(n: number, lo = 0, hi = 1) {
   return Math.min(hi, Math.max(lo, n));
 }
 
-export function CorridorScene({ progress, light, moving, flash }: Props) {
+export function CorridorScene({ progress, light, moving, flash, hideEyes = false }: Props) {
   const p = clamp(progress);
   const l = clamp(light);
   const danger = 1 - l;
@@ -149,7 +151,7 @@ export function CorridorScene({ progress, light, moving, flash }: Props) {
 
       {/* eyes sit behind the darkness, so they only show at the edge of the light */}
       {EYES.map((e, i) => {
-        const visible = danger >= e.at;
+        const visible = !hideEyes && danger >= e.at;
         return (
           <g
             key={i}

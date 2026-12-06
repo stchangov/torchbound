@@ -157,7 +157,8 @@ export default function App() {
 
   return (
     <div style={pageStyle}>
-      <div style={sceneStyle}>
+      {/* tb-ignite: the torch roars to life when the run starts */}
+      <div className="tb-ignite" style={sceneStyle}>
         <CorridorScene
           progress={run.position / run.text.length}
           light={light}

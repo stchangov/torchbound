@@ -1,6 +1,7 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { KeyStat } from "../../shared/types";
 import type { Run } from "./engine/types";
+import { caughtLines, escapedLines, pickLine } from "./messages";
 import { getWeakKeys } from "./weakKeys";
 
 type Props = {
@@ -73,6 +74,9 @@ export function EndScreen({ run, savedStats, onPlayAgain }: Props) {
   const weakKeys = getWeakKeys(savedStats, 3);
   const escaped = run.finished && !run.caught;
 
+  // Picked once when the screen opens, so it does not change while you look at it
+  const [storyLine] = useState(() => pickLine(escaped ? escapedLines : caughtLines));
+
   return (
     <div className="tb-fade-in" style={styles.page}>
       <h1
@@ -82,9 +86,7 @@ export function EndScreen({ run, savedStats, onPlayAgain }: Props) {
         {escaped ? "escaped" : "caught"}
       </h1>
       <p style={styles.story}>
-        {escaped
-          ? "you made it out. something in the dark is still watching."
-          : "the torch went out, and the dark closed in."}
+        {storyLine}
       </p>
 
       <p style={styles.stats}>

@@ -1,6 +1,7 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { CorridorScene } from "./CorridorScene";
 import { pageStyle, sceneStyle } from "./layout";
+import { pickLine, startLines } from "./messages";
 
 // Theme colors, taken from the slides
 const AMBER = "#FFB347";
@@ -8,17 +9,20 @@ const MUTED = "#A9A291";
 
 // Only shows text. App starts the run when a key is pressed
 export function StartScreen() {
+  // Picked once when the screen opens
+  const [storyLine] = useState(() => pickLine(startLines));
+
   return (
     <div className="tb-fade-in" style={styles.page}>
       {/* The corridor before you walk in, dimmed behind the title */}
       <div style={styles.scene}>
-        <CorridorScene progress={0} light={0.7} moving={false} flash={false} />
+        <CorridorScene progress={0} light={0.45} moving={false} flash={false} hideEyes />
       </div>
       <h1 style={styles.title}>
         torchbound
       </h1>
       <p style={styles.story}>
-        the castle is dark. your torch will not last.
+        {storyLine}
         <br />
         type to keep it burning.
       </p>
