@@ -3,7 +3,6 @@
 A typing trainer wrapped in a short horror game. You carry a torch down a castle corridor. Correct keys move you forward and add fuel, and the torch burns down over time. If it goes out, you are caught. After each run, a keyboard heatmap shows your weak keys, and the next run's text focuses on them.
 
 Team: Stephan Tchangov, Sukhdeep Singh, David Suy, Ian Acheampong
-Cloud Computing, UMass Lowell, Fall 2026
 
 ## Architecture
 
