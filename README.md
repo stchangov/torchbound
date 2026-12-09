@@ -14,6 +14,15 @@ browser ──> Lambda: stats  (GET)  ──> DynamoDB
 
 Everything is defined in one CDK stack (TorchboundStack), so one deploy builds it and one destroy removes it.
 
+We used the following services for the project:
+
+* Lambda
+* S3
+* DynamoDB
+* CDK
+* CloudFront
+* CloudWatch Logs
+
 ## Project layout
 
 | Folder | What it is |
